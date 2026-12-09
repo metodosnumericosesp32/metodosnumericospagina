@@ -63,7 +63,7 @@
                         Diseño e implementación de una plataforma IoT para el monitoreo y análisis numérico del consumo eléctrico de sistemas de iluminación residencial
                     </h1>
                     <p class="text-sm md:text-base text-brand-100/90 max-w-3xl">
-                        Medición de valores instantáneos de voltaje y corriente con ESP32, ACS712-30A y ZMPT101B, visualizados en una pantalla OLED y en el celular. A partir de las muestras se obtienen RMS, potencia y energía con interpolación de Lagrange, splines cúbicos, diferencias centradas, regla del trapecio, Simpson 1/3 y bisección.
+                        Medición de valores instantáneos de voltaje y corriente con ESP32, ACS712-30A y ZMPT101B, visualizados en una pantalla OLED y en el celular. Se analizan lecturas reales de un foco LED de 18 W y un foco incandescente de 50 W con interpolación de Lagrange, splines cúbicos, diferencias centradas, regla del trapecio, Simpson 1/3 y bisección.
                     </p>
                     <p class="text-xs md:text-sm text-white/80">
                         Rios Antoni · Quispe Ruben · Isla Nixon · Salcedo Gabriel — Universidad Nacional Mayor de San Marcos
@@ -118,7 +118,7 @@
             <div class="space-y-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                 <p>El consumo eléctrico de los sistemas de iluminación residencial es un aspecto importante del uso eficiente de la energía. Este proyecto propone una plataforma IoT en la que un ESP32 lee, mediante los sensores ACS712-30A y ZMPT101B, los <strong>valores instantáneos</strong> del voltaje $v(t)$ y de la corriente $i(t)$ de distintos focos. Los sensores no entregan magnitudes RMS: estas, junto con la potencia y la energía, se obtienen después a partir de las muestras.</p>
                 <p>La justificación experimental se basa en estudiar el comportamiento eléctrico de los focos con mediciones reales, usando un montaje con portalámparas y adquisición automática de datos. El ESP32 crea su propia red Wi-Fi y no necesita Internet: los resultados se ven en una pantalla OLED conectada al equipo y en el navegador de un celular (<code>192.168.4.1</code>).</p>
-                <p>Los métodos numéricos se aplican a las muestras instantáneas: la interpolación de Lagrange y los splines cúbicos estiman valores entre muestras; las diferencias centradas estiman las pendientes $\mathrm{d}v/\mathrm{d}t$, $\mathrm{d}i/\mathrm{d}t$ y $\mathrm{d}p/\mathrm{d}t$; la regla del trapecio y Simpson 1/3 integran $v^2$, $i^2$ y $p$ para obtener $V_{\mathrm{RMS}}$, $I_{\mathrm{RMS}}$, la potencia activa y la energía; y la bisección localiza los cruces por cero para hallar la frecuencia y el desfase entre $v$ e $i$.</p>
+                <p>Se midieron dos cargas, un foco LED de 18 W y un foco incandescente de 50 W, durante 60 s con una lectura cada 10 s. Sobre estas series se aplican los métodos numéricos: la interpolación de Lagrange y los splines cúbicos estiman valores entre lecturas; las diferencias centradas estiman la rapidez de cambio; la regla del trapecio y Simpson 1/3 integran $P(t)$ para obtener la energía; y la bisección localiza los instantes en que la potencia cruza su valor promedio.</p>
             </div>
         </section>
 
@@ -186,7 +186,7 @@
                     <div class="flex flex-wrap justify-center items-center gap-3 text-center mt-6 pt-6 border-t border-dashed border-slate-300 dark:border-slate-600">
                         <div class="p-3 bg-white dark:bg-slate-800 rounded-lg border border-slate-300 dark:border-slate-600 w-44">
                             <i data-lucide="file-spreadsheet" class="w-6 h-6 text-slate-500 mx-auto mb-1"></i>
-                            <span class="text-xs font-bold block">Muestras instantáneas $t, v, i$ (archivo CSV)</span>
+                            <span class="text-xs font-bold block">Lecturas cada 10 s: $t$, V, I, P, E, FP</span>
                         </div>
                         <i data-lucide="arrow-right" class="w-5 h-5 text-slate-400"></i>
                         <div class="p-3 bg-white dark:bg-slate-800 rounded-lg border border-slate-300 dark:border-slate-600 w-48">
@@ -278,7 +278,7 @@
                         <li><strong>Lectura del ADC.</strong> Conversión de 12 bits (0–4095) con atenuación de 11 dB en GPIO34 (voltaje) y GPIO35 (corriente).</li>
                         <li><strong>Nivel de continua.</strong> Cada sensor entrega la señal sobre un nivel de reposo; se estima como el promedio de las lecturas durante 250 ms.</li>
                         <li><strong>Muestreo.</strong> Durante 400 ms (24 ciclos de 60 Hz) se leen ambos canales una y otra vez, con una pausa de 500 µs entre muestras (del orden de 2 kHz, unas 30 muestras por ciclo).</li>
-                        <li><strong>Valores instantáneos.</strong> $v_k = K_V\,(u_{V,k}-\bar u_V)$ e $i_k = (u_{I,k}-\bar u_I)/S_I$, con $K_V$ ajustado con un multímetro y $S_I = 0{,}066\ \mathrm{V/A}$ para el ACS712-30A alimentado a 5 V. La sensibilidad es ratiométrica: a 3,3 V baja a $0{,}066\cdot 3{,}3/5 \approx 0{,}0436\ \mathrm{V/A}$ y debe usarse ese valor (o el divisor de 5 V a 3,3 V).</li>
+                        <li><strong>Valores instantáneos.</strong> $v_k = K_V\,(u_{V,k}-\bar u_V)$ e $i_k = (u_{I,k}-\bar u_I)/S_I$, con $K_V$ como factor de calibración que se ajusta con un multímetro y $S_I = 0{,}066\ \mathrm{V/A}$ para el ACS712-30A alimentado a 5 V. La sensibilidad es ratiométrica: a 3,3 V baja a $0{,}066\cdot 3{,}3/5 \approx 0{,}0436\ \mathrm{V/A}$ y debe usarse ese valor (o el divisor de 5 V a 3,3 V).</li>
                         <li><strong>Magnitudes derivadas.</strong> Se promedian $v_k^2$, $i_k^2$ y $v_k i_k$ sobre la ventana para obtener $V_{\mathrm{RMS}}$, $I_{\mathrm{RMS}}$ y $P$; luego $S = V_{\mathrm{RMS}} I_{\mathrm{RMS}}$ y $\mathrm{FP} = P/S$. Si $I_{\mathrm{RMS}} &lt; 0{,}15\ \mathrm{A}$ se considera ruido y se anula.</li>
                         <li><strong>Energía.</strong> Se acumula $E \leftarrow E + P\,\Delta t$ en cada ciclo de medición (1 s).</li>
                         <li><strong>Salida.</strong> Los valores se dibujan en la pantalla OLED y se publican como JSON en <code>/data</code>; la página del celular los consulta cada segundo.</li>
@@ -292,8 +292,7 @@
                         <img src="data:image/jpeg;base64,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" alt="Captura de la interfaz en el celular: voltaje, corriente, potencia, potencia aparente, energía y factor de potencia" class="w-56 rounded-xl border border-slate-300 dark:border-slate-600 shadow">
                         <div class="max-w-md text-xs text-slate-600 dark:text-slate-300 space-y-2">
                             <p>La página consulta <code>/data</code> cada segundo y muestra V, I, P, S, E y FP calculados por el ESP32 sobre una ventana de 400 ms. La pantalla OLED muestra V, I, P y E.</p>
-                            <p class="font-semibold">Con las muestras cargadas en la sección 3, el mismo cálculo daría:</p>
-                            <p id="phoneCalc" class="font-mono bg-white dark:bg-slate-800 p-2 rounded border border-slate-200 dark:border-slate-700">–</p>
+                            <p>La captura es un ejemplo de la pantalla; las lecturas usadas en el análisis son las de la sección 3.</p>
                         </div>
                     </div>
                 </div>
@@ -307,19 +306,12 @@
                     <h2 class="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
                         <i data-lucide="database" class="w-7 h-7 text-brand-600"></i> 3. Adquisición de datos experimentales
                     </h2>
-                    <p class="text-sm text-slate-500">Cargue las muestras instantáneas en un CSV o JSON, o use uno de los conjuntos simulados.</p>
+                    <p class="text-sm text-slate-500">Mediciones del montaje. Elija el foco que desea analizar, o cargue otro CSV/JSON.</p>
                 </div>
                 <div class="flex flex-wrap gap-2">
-                    <button onclick="loadPreset('incandescente')" class="px-3 py-2 bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 rounded-lg text-sm font-medium hover:bg-amber-100 transition flex items-center gap-1.5">
-                        <i data-lucide="flame" class="w-4 h-4"></i> Incandescente (≈60 W)
-                    </button>
-                    <button onclick="loadPreset('led')" class="px-3 py-2 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 rounded-lg text-sm font-medium hover:bg-emerald-100 transition flex items-center gap-1.5">
-                        <i data-lucide="zap" class="w-4 h-4"></i> Foco LED (≈12 W)
-                    </button>
-                    <button onclick="loadPreset('ahorrador')" class="px-3 py-2 bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 rounded-lg text-sm font-medium hover:bg-blue-100 transition flex items-center gap-1.5">
-                        <i data-lucide="refresh-cw" class="w-4 h-4"></i> Fluorescente compacto (≈20 W)
-                    </button>
-                </div>
+                    <button onclick="loadPreset('led')" class="px-3 py-2 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 rounded-lg text-sm font-medium flex items-center gap-1.5"><i data-lucide="zap" class="w-4 h-4"></i> Foco LED 18 W</button>
+<button onclick="loadPreset('incandescente')" class="px-3 py-2 bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 rounded-lg text-sm font-medium flex items-center gap-1.5"><i data-lucide="flame" class="w-4 h-4"></i> Incandescente 50 W</button>
+</div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
@@ -328,12 +320,7 @@
                     <button onclick="document.getElementById('csvFileInput').click()" class="px-4 py-2 bg-brand-600 text-white text-sm font-medium rounded-lg hover:bg-brand-700 transition flex items-center gap-2">
                         <i data-lucide="upload-cloud" class="w-4 h-4"></i> Subir archivo CSV/JSON
                     </button>
-                    <label for="timeUnit" class="text-xs font-semibold">Unidad de $t$ en el archivo:</label>
-                    <select id="timeUnit" class="px-2 py-1 rounded bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-xs">
-                        <option value="ms" selected>ms</option>
-                        <option value="s">s</option>
-                        <option value="us">µs</option>
-                    </select>
+                    
                     <span id="fileNameDisplay" class="text-xs text-slate-500">Ningún archivo cargado.</span>
                 </div>
                 <div class="flex items-center justify-end gap-2 bg-slate-50 dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-700">
@@ -345,28 +332,27 @@
                     </button>
                 </div>
             </div>
-            <p class="text-[11px] text-slate-500 mb-4">
-                Formato del CSV: columnas <code>t, v, i</code> (tiempo, voltaje instantáneo en V, corriente instantánea en A), con o sin fila de encabezado. Se acepta coma, punto y coma o tabulación como separador; desde Excel, use «Guardar como → CSV». Para que $V_{\mathrm{RMS}}$ y $P$ sean correctos, la ventana debe abarcar un número entero de ciclos de la red. Los conjuntos de ejemplo son <strong>simulados</strong> (senoide de 220 V RMS, 60 Hz, con ruido), no mediciones del montaje.
-            </p>
-
-            <div class="overflow-x-auto max-h-64 custom-scrollbar border border-slate-200 dark:border-slate-700 rounded-xl">
-                <table class="w-full text-left text-sm text-slate-600 dark:text-slate-300">
-                    <thead class="bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 sticky top-0 text-xs z-10">
-                        <tr>
-                            <th class="px-4 py-3">N.º</th>
-                            <th class="px-4 py-3">Tiempo $t$ (ms)</th>
-                            <th class="px-4 py-3">Voltaje instantáneo $v(t)$ (V)</th>
-                            <th class="px-4 py-3">Corriente instantánea $i(t)$ (A)</th>
-                            <th class="px-4 py-3">Potencia instantánea $p = v\,i$ (W)</th>
-                            <th class="px-4 py-3 text-center">Acción</th>
-                        </tr>
-                    </thead>
-                    <tbody id="dataTableBody" class="divide-y divide-slate-200 dark:divide-slate-700 bg-white dark:bg-slate-800"></tbody>
+            <p class="text-[11px] text-slate-500 mb-4">Formato del CSV: columnas <code>t, V, I, P, E, FP</code> (t en segundos, E en kWh).</p>
+            <div class="overflow-x-auto max-h-96 custom-scrollbar border border-slate-200 dark:border-slate-700 rounded-xl">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-slate-100 dark:bg-slate-700 text-xs sticky top-0"><tr><th class="px-4 py-3">N.º</th><th class="px-4 py-3">Tiempo (s)</th><th class="px-4 py-3">Voltaje instantáneo (V)</th><th class="px-4 py-3">Corriente (A)</th><th class="px-4 py-3">Potencia (W)</th><th class="px-4 py-3">Energía (kWh)</th><th class="px-4 py-3">Factor de potencia</th><th class="px-4 py-3">Acción</th></tr></thead>
+                    <tbody id="dataTableBody" class="divide-y divide-slate-200 dark:divide-slate-700"></tbody>
                 </table>
             </div>
-            <p class="text-[11px] text-slate-400 italic mt-2">
-                La potencia instantánea $p(t) = v(t)\,i(t)$ oscila a doble frecuencia y puede ser negativa si hay desfase; la potencia activa $P$ es su promedio sobre un número entero de ciclos.
-            </p>
+            <h3 class="font-bold text-sm mt-6 mb-2">Comparación de los dos focos (promedios en 60 s)</h3>
+            <div class="overflow-x-auto border border-slate-200 dark:border-slate-700 rounded-xl">
+                <table class="w-full text-xs text-left"><thead class="bg-slate-100 dark:bg-slate-700"><tr><th class="px-4 py-2">Magnitud</th><th class="px-4 py-2">LED 18 W</th><th class="px-4 py-2">Incandescente 50 W</th></tr></thead>
+                <tbody id="compareBody" class="divide-y divide-slate-200 dark:divide-slate-700 font-mono"></tbody></table>
+            </div>
+            <div class="mt-4 p-4 rounded-xl border border-amber-300 bg-amber-50 dark:bg-amber-950/40 text-xs space-y-2">
+                <p class="font-bold">Observaciones sobre las mediciones (se muestran sin corregir)</p>
+                <ul class="list-disc pl-5 space-y-1">
+                    <li>El voltaje registrado (322–325 V) es un valor instantáneo, no RMS. Se mantiene cerca del máximo de la onda; para una senoide, esto equivale a unos 228–230 V RMS.</li>
+                    <li>La potencia activa requiere V e I en valores RMS (o promediar $v(t)\,i(t)$). La potencia registrada coincide con V·I·FP usando el voltaje de la tabla, por lo que debe revisarse en el código del ESP32.</li>
+                    <li>Un foco incandescente es casi resistivo, por lo que se espera FP ≈ 1; se midió ≈ 0,89.</li>
+                    <li>La energía se presenta en kWh, como en la interfaz del equipo. Su resolución (0,001 kWh) es insuficiente para 60 s, así que la energía se calcula integrando $P(t)$.</li>
+                </ul>
+            </div>
         </section>
 
         <!-- 4. Métodos numéricos -->
@@ -378,22 +364,16 @@
                 </div>
 
                 <!-- Fórmulas -->
-                <div class="mb-6 p-4 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300 space-y-2">
-                    <p class="font-semibold text-slate-700 dark:text-slate-200">Magnitudes derivadas de las muestras instantáneas (ventana de duración $T$):</p>
-                    <div class="overflow-x-auto">
-                        $$V_{\mathrm{RMS}}=\sqrt{\frac{1}{T}\int_{0}^{T} v^{2}\,\mathrm{d}t},\qquad I_{\mathrm{RMS}}=\sqrt{\frac{1}{T}\int_{0}^{T} i^{2}\,\mathrm{d}t},\qquad P=\frac{1}{T}\int_{0}^{T} v\,i\,\mathrm{d}t$$
-                        $$S=V_{\mathrm{RMS}}\,I_{\mathrm{RMS}},\qquad \mathrm{FP}=\frac{P}{S},\qquad E=\int_{0}^{T} p(t)\,\mathrm{d}t$$
-                    </div>
-                    <p>Las integrales se aproximan con la regla del trapecio y con Simpson 1/3 sobre las muestras; el firmware del ESP32 usa un promedio simple de las muestras, equivalente a una suma de rectángulos.</p>
+                <div class="mb-6 p-4 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs overflow-x-auto">
+                    $$E=\int_{0}^{T}P(t)\,\mathrm{d}t,\qquad \bar P=\frac{E}{T},\qquad S=V\,I,\qquad \mathrm{FP}=\frac{P}{S}$$
+                    <p>V es el voltaje instantáneo; I, P y FP son los valores registrados por el ESP32.</p>
                 </div>
 
                 <!-- Selector de señal -->
                 <div class="flex flex-wrap items-center gap-3 mb-6 p-4 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
-                    <label for="signalSel" class="text-xs font-semibold">Señal para interpolación, derivada y gráficas 2 y 3:</label>
+                    <label for="signalSel" class="text-xs font-semibold">Magnitud para interpolación, derivada, bisección y gráficas 2 a 4:</label>
                     <select id="signalSel" onchange="recalculateAll()" class="px-2 py-1 rounded bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-xs">
-                        <option value="v">v(t): voltaje instantáneo (V)</option>
-                        <option value="i">i(t): corriente instantánea (A)</option>
-                        <option value="p" selected>p(t): potencia instantánea (W)</option>
+                        <option value="P" selected>Potencia (W)</option><option value="V">Voltaje instantáneo (V)</option><option value="I">Corriente (A)</option><option value="FP">Factor de potencia</option>
                     </select>
                 </div>
 
@@ -405,22 +385,22 @@
                             <i data-lucide="line-chart" class="w-5 h-5"></i> Interpolación de Lagrange y splines cúbicos
                         </h3>
                         <p class="text-xs text-slate-500">
-                            Estima la señal seleccionada en un instante $t^{*}$ entre muestras. Lagrange se aplica sobre los $k$ nodos más cercanos (a la vez, un polinomio global con decenas de muestras oscilaría); el spline cúbico natural usa todas las muestras.
+                            Estima la magnitud seleccionada en un instante $t^{*}$ entre lecturas, con Lagrange sobre los $k$ nodos más cercanos y con spline cúbico natural sobre todas.
                         </p>
                         <div class="flex flex-wrap items-center gap-3">
-                            <label for="evalT" class="text-xs font-semibold">Instante $t^{*}$ (ms):</label>
-                            <input type="number" id="evalT" value="5" step="0.1" class="w-20 px-2 py-1 rounded bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-sm">
+                            <label for="evalT" class="text-xs font-semibold">Instante $t^{*}$ (s):</label>
+                            <input type="number" id="evalT" value="25" step="1" class="w-20 px-2 py-1 rounded bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-sm">
                             <label for="lagK" class="text-xs font-semibold">Nodos de Lagrange $k$:</label>
-                            <input type="number" id="lagK" value="5" min="2" max="12" step="1" class="w-16 px-2 py-1 rounded bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-sm">
+                            <input type="number" id="lagK" value="4" min="2" max="7" step="1" class="w-16 px-2 py-1 rounded bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-sm">
                             <button onclick="calculateInterpolation()" class="px-3 py-1 bg-brand-600 text-white text-xs rounded hover:bg-brand-700">Calcular</button>
                         </div>
                         <div class="text-xs space-y-2 bg-white dark:bg-slate-800 p-3 rounded border border-slate-200 dark:border-slate-700">
                             <div class="flex justify-between">
-                                <span class="font-medium">Lagrange local, <span class="sigName">p(t)</span> en $t^{*}$:</span>
+                                <span class="font-medium">Lagrange local, <span class="sigName">P</span> en $t^{*}$:</span>
                                 <span id="valLagrange" class="font-mono text-brand-600 font-bold">–</span>
                             </div>
                             <div class="flex justify-between">
-                                <span class="font-medium">Spline cúbico natural, <span class="sigName">p(t)</span> en $t^{*}$:</span>
+                                <span class="font-medium">Spline cúbico natural, <span class="sigName">P</span> en $t^{*}$:</span>
                                 <span id="valSpline" class="font-mono text-emerald-600 font-bold">–</span>
                             </div>
                             <div class="flex justify-between">
@@ -438,10 +418,10 @@
                     <!-- Integración -->
                     <div class="p-5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 space-y-4">
                         <h3 class="font-bold text-lg text-amber-600 dark:text-amber-400 flex items-center gap-2">
-                            <i data-lucide="pie-chart" class="w-5 h-5"></i> Integración numérica: RMS, potencia y energía
+                            <i data-lucide="pie-chart" class="w-5 h-5"></i> Integración numérica: energía y promedios
                         </h3>
                         <p class="text-xs text-slate-500">
-                            Integra $v^2$, $i^2$ y $p$ sobre toda la ventana con el trapecio compuesto y con Simpson 1/3 compuesto. Con $1\ \mathrm{kWh} = 3{,}6 \times 10^{6}\ \mathrm{J}$.
+                            Integra cada serie en los 60 s con trapecio y Simpson 1/3 (6 intervalos). El promedio es la integral dividida entre $T$. $1\ \mathrm{kWh}=3{,}6\times10^{6}\ \mathrm{J}$.
                         </p>
                         <div class="overflow-x-auto bg-white dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-700">
                             <table class="w-full text-xs">
@@ -457,9 +437,7 @@
                             </table>
                         </div>
                         <p class="text-[11px] text-slate-500" id="energyInfo"></p>
-                        <p class="text-[11px] text-amber-600 hidden" id="cyclesNote"></p>
                         <p class="text-[11px] text-slate-400 italic" id="simpsonNote"></p>
-                        <p class="text-[11px] text-slate-500">Con ciclos enteros, $v^2$, $i^2$ y $p$ son periódicas y el trapecio es muy preciso para ellas; Simpson no tiene por qué ser mejor y la diferencia que se ve refleja sobre todo el ruido y el desfase de muestreo.</p>
                     </div>
 
                     <!-- Diferencias finitas -->
@@ -468,15 +446,15 @@
                             <i data-lucide="activity" class="w-5 h-5"></i> Diferencias centradas
                         </h3>
                         <p class="text-xs text-slate-500">
-                            Para la señal seleccionada $y(t)$: $y'(t_k) \approx \dfrac{y_{k+1} - y_{k-1}}{t_{k+1} - t_{k-1}}$. Con paso no uniforme se usa la fórmula de 3 puntos correspondiente, y en los extremos la unilateral de 3 puntos (ambas de orden $h^2$). Con ruido de medición la derivada lo amplifica; la gráfica la contrasta con la derivada analítica del spline.
+                            Para la magnitud seleccionada $y(t)$: $y'(t_k)\approx\dfrac{y_{k+1}-y_{k-1}}{t_{k+1}-t_{k-1}}$, con fórmulas de 3 puntos en los extremos. Con lecturas cada 10 s solo describe cambios lentos.
                         </p>
                         <div class="bg-white dark:bg-slate-800 p-3 rounded border border-slate-200 dark:border-slate-700 text-xs">
                             <div class="flex justify-between items-center mb-1">
-                                <span>Máximo de <span id="derLabel1">dp/dt</span>:</span>
+                                <span>Máximo de <span id="derLabel1">dP/dt</span>:</span>
                                 <span id="maxDerivative" class="font-mono font-bold text-indigo-600">–</span>
                             </div>
                             <div class="flex justify-between items-center">
-                                <span>Mínimo de <span id="derLabel2">dp/dt</span>:</span>
+                                <span>Mínimo de <span id="derLabel2">dP/dt</span>:</span>
                                 <span id="minDerivative" class="font-mono font-bold text-slate-500">–</span>
                             </div>
                         </div>
@@ -484,27 +462,13 @@
 
                     <!-- Raíces -->
                     <div class="p-5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 space-y-4">
-                        <h3 class="font-bold text-lg text-emerald-600 dark:text-emerald-400 flex items-center gap-2">
-                            <i data-lucide="crosshair" class="w-5 h-5"></i> Cruces por cero (bisección): frecuencia y desfase
-                        </h3>
-                        <p class="text-xs text-slate-500">
-                            Se buscan los instantes en que el spline cumple $v(t_r) = 0$ e $i(t_r) = 0$ (cruces ascendentes), resolviendo cada uno por bisección en el subintervalo con cambio de signo. De ahí se obtienen el periodo $T$, la frecuencia $f = 1/T$ y el ángulo de desfase $\varphi = 360^{\circ}\,\Delta t / T$ (positivo si $i$ atrasa respecto de $v$).
-                        </p>
-                        <div class="flex flex-wrap items-center gap-3">
-                            <label for="fNom" class="text-xs font-semibold">Frecuencia nominal de la red (Hz):</label>
-                            <input type="number" id="fNom" value="60" step="1" min="40" max="70" class="w-20 px-2 py-1 rounded bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-sm">
-                            <button onclick="recalculateAll()" class="px-3 py-1 bg-emerald-600 text-white text-xs rounded hover:bg-emerald-700">Buscar</button>
+                        <h3 class="font-bold text-lg text-emerald-600 flex items-center gap-2"><i data-lucide="crosshair" class="w-5 h-5"></i> Bisección: cruces con el promedio</h3>
+                        <p class="text-xs text-slate-500">Resuelve $S(t)-\bar y=0$, donde $S$ es el spline de la magnitud seleccionada e $\bar y$ su promedio. La frecuencia y el desfase temporal no se pueden obtener de lecturas cada 10 s.</p>
+                        <div class="bg-white dark:bg-slate-800 p-3 rounded border border-slate-200 dark:border-slate-700 text-xs space-y-2">
+                            <p>Promedio: <span id="rootMean" class="font-mono font-bold"></span></p>
+                            <p>Instantes de cruce: <span id="rootList" class="font-mono font-bold text-emerald-600"></span></p>
                         </div>
-                        <div class="bg-white dark:bg-slate-800 p-3 rounded border border-slate-200 dark:border-slate-700 text-xs space-y-1.5">
-                            <div class="flex justify-between"><span>Primer cruce de $v$, $t_v$:</span><span id="rootTv" class="font-mono font-bold text-emerald-600">–</span></div>
-                            <div class="flex justify-between"><span>Primer cruce de $i$, $t_i$:</span><span id="rootTi" class="font-mono font-bold text-emerald-600">–</span></div>
-                            <div class="flex justify-between"><span>Periodo $T$ y frecuencia $f$:</span><span id="rootF" class="font-mono font-bold text-emerald-600">–</span></div>
-                            <div class="flex justify-between"><span>Desfase $\Delta t$ ($i$ respecto de $v$):</span><span id="rootDt" class="font-mono font-bold text-emerald-600">–</span></div>
-                            <div class="flex justify-between"><span>Ángulo $\varphi$ y $\cos\varphi$:</span><span id="rootPhi" class="font-mono font-bold text-emerald-600">–</span></div>
-                        </div>
-                        <p class="text-[11px] text-slate-400 italic">$\cos\varphi$ coincide con FP solo si las ondas son senoidales; con cargas no lineales (LED, fluorescente compacto) el FP real es menor por la distorsión de la corriente.</p>
                     </div>
-
                 </div>
             </div>
         </section>
@@ -516,31 +480,11 @@
                 <h2 class="text-2xl font-bold text-slate-900 dark:text-white">5. Gráficas comparativas</h2>
             </div>
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                <div class="lg:col-span-2 bg-slate-50 dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-700">
-                    <h3 class="text-sm font-bold text-slate-700 dark:text-slate-300 mb-4 text-center">Voltaje y corriente instantáneos medidos, $v(t)$ e $i(t)$</h3>
-                    <div class="h-72"><canvas id="chartWaves"></canvas></div>
-                    <p class="text-[11px] text-slate-500 mt-2">Es lo que mide el ESP32: dos senoides a 60 Hz. El desfase entre ellas determina el factor de potencia; la distorsión de $i$ indica carga no lineal.</p>
-                </div>
-                <div class="bg-slate-50 dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-700">
-                    <h3 id="titleFit" class="text-sm font-bold text-slate-700 dark:text-slate-300 mb-4 text-center">p(t): muestras, spline cúbico y Lagrange local</h3>
-                    <div class="h-72"><canvas id="chartPowerFitting"></canvas></div>
-                    <p class="text-[11px] text-slate-500 mt-2">Spline y Lagrange local casi coinciden (la señal es suave); sus diferencias reales se ven en la gráfica de abajo. Los marcadores indican $t^{*}$. Para $p(t)$, la línea roja es la potencia activa $P$.</p>
-                </div>
-                <div class="bg-slate-50 dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-700">
-                    <h3 id="titleDer" class="text-sm font-bold text-slate-700 dark:text-slate-300 mb-4 text-center">Tasa de cambio dp/dt (diferencias centradas)</h3>
-                    <div class="h-72"><canvas id="chartDerivative"></canvas></div>
-                    <p class="text-[11px] text-slate-500 mt-2">Puntos: diferencias de 3 puntos sobre las muestras (amplifican el ruido). Línea: derivada analítica del spline. Si coinciden, el ruido es bajo.</p>
-                </div>
-                <div class="bg-slate-50 dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-700">
-                    <h3 class="text-sm font-bold text-slate-700 dark:text-slate-300 mb-4 text-center">Diferencia entre interpolaciones: Lagrange local − spline</h3>
-                    <div class="h-72"><canvas id="chartDiff"></canvas></div>
-                    <p class="text-[11px] text-slate-500 mt-2">Muestra dónde discrepan los dos métodos (sobre todo en los extremos y entre muestras con ruido). Pruebe distintos $k$.</p>
-                </div>
-                <div class="bg-slate-50 dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-700">
-                    <h3 class="text-sm font-bold text-slate-700 dark:text-slate-300 mb-4 text-center">Energía acumulada $E(t)=\int_0^t p\,\mathrm{d}t$ (trapecio)</h3>
-                    <div class="h-72"><canvas id="chartEnergy"></canvas></div>
-                    <p class="text-[11px] text-slate-500 mt-2">Es el contador del medidor: crece con pendiente media $P$ (línea punteada) y con ondulación a doble frecuencia por $p(t)$.</p>
-                </div>
+<div class="lg:col-span-2 bg-slate-50 dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-700"><h3 class="text-sm font-bold mb-4 text-center">Potencia medida: LED frente a incandescente</h3><div class="h-72"><canvas id="chartWaves"></canvas></div></div>
+<div class="bg-slate-50 dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-700"><h3 id="titleFit" class="text-sm font-bold mb-4 text-center">Ajuste</h3><div class="h-72"><canvas id="chartPowerFitting"></canvas></div></div>
+<div class="bg-slate-50 dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-700"><h3 id="titleDer" class="text-sm font-bold mb-4 text-center">Derivada</h3><div class="h-72"><canvas id="chartDerivative"></canvas></div></div>
+<div class="bg-slate-50 dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-700"><h3 class="text-sm font-bold mb-4 text-center">Diferencia Lagrange local − spline</h3><div class="h-72"><canvas id="chartDiff"></canvas></div></div>
+<div class="bg-slate-50 dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-700"><h3 class="text-sm font-bold mb-4 text-center">Energía acumulada de ambos focos (trapecio)</h3><div class="h-72"><canvas id="chartEnergy"></canvas></div></div>
             </div>
         </section>
 
@@ -564,47 +508,17 @@
     </footer>
 
     <script>
-        // ================== DATOS DE EJEMPLO (SIMULADOS, NO SON MEDICIONES) ==================
-        // Ventana de 3 ciclos de 60 Hz (50 ms), 96 intervalos (97 muestras, ≈ 32 muestras por ciclo),
-        // con fase inicial arbitraria y ruido gaussiano reproducible.
-        const presetNames = {
-            led: 'Foco LED (≈12 W), simulado',
-            incandescente: 'Incandescente (≈60 W), simulado',
-            ahorrador: 'Fluorescente compacto (≈20 W), simulado'
+        // ================== DATOS MEDIDOS ==================
+        const toRows = a => a.map(([t, V, I, P, E, FP]) => ({ t, V, I, P, E, FP }));
+        const DATA = {
+            led: toRows([[0,321.9,0.16,28.3,0.000,0.55],[10,322.4,0.17,29.6,0.000,0.55],[20,322.1,0.16,25.9,0.001,0.51],[30,322.0,0.16,29.1,0.001,0.53],[40,322.9,0.16,26.4,0.001,0.51],[50,323.4,0.16,27.5,0.001,0.53],[60,323.5,0.16,25.2,0.001,0.49]]),
+            incandescente: toRows([[0,325.1,0.28,80.2,0.000,0.89],[10,324.4,0.28,80.0,0.000,0.87],[20,323.8,0.27,79.4,0.001,0.90],[30,324.1,0.28,79.8,0.001,0.89],[40,323.4,0.27,76.9,0.001,0.88],[50,323.8,0.28,78.7,0.001,0.88],[60,324.8,0.29,82.8,0.001,0.89]])
         };
-        const DEG = Math.PI / 180;
-        const presetParams = {
-            incandescente: { Vrms: 220, f: 60, cycles: 3, N: 96, psi0: 0.60, I1rms: 0.2727, phi1: 0,        I3rms: 0,     sv: 1.0, si: 0.006, seed: 11 },
-            led:           { Vrms: 220, f: 60, cycles: 3, N: 96, psi0: 0.60, I1rms: 0.065,  phi1: 35 * DEG, I3rms: 0.015, sv: 1.0, si: 0.003, seed: 23 },
-            ahorrador:     { Vrms: 220, f: 60, cycles: 3, N: 96, psi0: 0.60, I1rms: 0.120,  phi1: 40 * DEG, I3rms: 0.030, sv: 1.0, si: 0.004, seed: 37 }
-        };
-
-        function rng(seed) { // mulberry32
-            return function () {
-                seed |= 0; seed = seed + 0x6D2B79F5 | 0;
-                let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
-                t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
-                return ((t ^ t >>> 14) >>> 0) / 4294967296;
-            };
-        }
-        const gauss = r => { let s = 0; for (let k = 0; k < 6; k++) s += r(); return (s - 3) / Math.sqrt(0.5); };
-
-        function synth(q) {
-            const r = rng(q.seed), w = 2 * Math.PI * q.f, Tw = q.cycles / q.f, rows = [];
-            for (let k = 0; k <= q.N; k++) {
-                const ts = k * Tw / q.N, th = w * ts + q.psi0;
-                const v = Math.SQRT2 * q.Vrms * Math.sin(th) + q.sv * gauss(r);
-                const i = Math.SQRT2 * q.I1rms * Math.sin(th - q.phi1)
-                        + Math.SQRT2 * q.I3rms * Math.sin(3 * (th - q.phi1)) + q.si * gauss(r);
-                rows.push({ t: +(ts * 1000).toFixed(4), v: +v.toFixed(1), i: +i.toFixed(3) });
-            }
-            return rows;
-        }
-
-        const UNITS = { v: { name: 'v(t)', unit: 'V', der: 'dv/dt' }, i: { name: 'i(t)', unit: 'A', der: 'di/dt' }, p: { name: 'p(t)', unit: 'W', der: 'dp/dt' } };
-
-        let currentData = [];
-        let chartWaves = null, chartPower = null, chartDeriv = null, chartDiff = null, chartEnergy = null;
+        const presetNames = { led: 'Foco LED 18 W', incandescente: 'Foco incandescente 50 W' };
+        const UNITS = { V: { name: 'Voltaje instantáneo', unit: 'V', d: 1 }, I: { name: 'Corriente', unit: 'A', d: 3 }, P: { name: 'Potencia', unit: 'W', d: 2 }, FP: { name: 'FP', unit: '', d: 3 } };
+        const KEYS = ['t', 'V', 'I', 'P', 'E', 'FP'];
+        let currentData = [], currentName = '';
+        const charts = {};
 
         lucide.createIcons();
 
@@ -625,95 +539,50 @@
             document.getElementById('content-' + tabId).classList.remove('hidden');
         }
 
-        const withPower = d => ({ t: d.t, v: d.v, i: d.i, p: d.v * d.i });
-
-        // Ordena por tiempo y elimina tiempos repetidos (splines y Lagrange exigen nodos distintos)
         function cleanData(rows) {
-            const sorted = rows.filter(r => [r.t, r.v, r.i].every(Number.isFinite)).sort((a, b) => a.t - b.t);
-            return sorted.filter((r, k) => k === 0 || r.t !== sorted[k - 1].t).map(withPower);
+            const s = rows.filter(r => KEYS.every(k => Number.isFinite(r[k]))).sort((a, b) => a.t - b.t);
+            return s.filter((r, k) => k === 0 || r.t !== s[k - 1].t).map(r => ({ ...r }));
         }
-
-        function loadPreset(key) {
-            currentData = cleanData(synth(presetParams[key]));
-            document.getElementById('fileNameDisplay').textContent = `Datos de ejemplo: ${presetNames[key]} (${currentData.length} muestras)`;
-            renderTable();
-            recalculateAll();
+        function setData(rows, name) {
+            currentData = cleanData(rows); currentName = name;
+            document.getElementById('fileNameDisplay').textContent = `${name} (${currentData.length} lecturas)`;
+            renderTable(); recalculateAll();
         }
-
+        function loadPreset(key) { setData(DATA[key], presetNames[key]); }
         function renderTable() {
-            const tbody = document.getElementById('dataTableBody');
-            tbody.innerHTML = '';
-            currentData.forEach((row, index) => {
-                const tr = document.createElement('tr');
-                tr.innerHTML = `
-                    <td class="px-4 py-2 font-mono text-xs">${index + 1}</td>
-                    <td class="px-4 py-2"><input type="number" step="0.01" value="${row.t}" onchange="updateRow(${index}, 't', this.value)" class="w-24 px-2 py-1 rounded border border-slate-300 dark:border-slate-600 bg-transparent text-xs"></td>
-                    <td class="px-4 py-2"><input type="number" step="0.1" value="${row.v}" onchange="updateRow(${index}, 'v', this.value)" class="w-24 px-2 py-1 rounded border border-slate-300 dark:border-slate-600 bg-transparent text-xs"></td>
-                    <td class="px-4 py-2"><input type="number" step="0.001" value="${row.i}" onchange="updateRow(${index}, 'i', this.value)" class="w-24 px-2 py-1 rounded border border-slate-300 dark:border-slate-600 bg-transparent text-xs"></td>
-                    <td class="px-4 py-2 font-bold font-mono text-xs">${row.p.toFixed(2)}</td>
-                    <td class="px-4 py-2 text-center">
-                        <button onclick="deleteRow(${index})" aria-label="Eliminar fila" class="text-red-500 hover:text-red-700">
-                            <i data-lucide="trash-2" class="w-4 h-4"></i>
-                        </button>
-                    </td>`;
-                tbody.appendChild(tr);
-            });
+            document.getElementById('dataTableBody').innerHTML = currentData.map((r, n) => `<tr><td class="px-4 py-2 text-xs">${n + 1}</td>` +
+                KEYS.map(k => `<td class="px-4 py-2"><input type="number" step="any" value="${k === 'E' ? r[k].toFixed(3) : r[k]}" onchange="updateRow(${n},'${k}',this.value)" class="w-20 px-2 py-1 rounded border border-slate-300 dark:border-slate-600 bg-transparent text-xs"></td>`).join('') +
+                `<td class="px-4 py-2"><button onclick="deleteRow(${n})" aria-label="Eliminar fila" class="text-red-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td></tr>`).join('');
             lucide.createIcons();
         }
-
-        function updateRow(index, field, value) {
-            currentData[index][field] = parseFloat(value) || 0;
-            currentData = cleanData(currentData);
-            renderTable();
-            recalculateAll();
+        function updateRow(n, k, v) {
+            const z = parseFloat(v);
+            if (Number.isFinite(z)) currentData[n][k] = z;
+            currentData = cleanData(currentData); renderTable(); recalculateAll();
         }
-
-        function deleteRow(index) {
-            currentData.splice(index, 1);
-            renderTable();
-            recalculateAll();
-        }
-
+        function deleteRow(n) { currentData.splice(n, 1); renderTable(); recalculateAll(); }
         function addRow() {
-            const n = currentData.length;
-            const dt = n > 1 ? (currentData[n - 1].t - currentData[0].t) / (n - 1) : 0.5;
-            const lastT = n > 0 ? currentData[n - 1].t + dt : 0;
-            currentData.push(withPower({ t: +lastT.toFixed(4), v: 0, i: 0 }));
-            renderTable();
-            recalculateAll();
+            const last = currentData[currentData.length - 1] || { t: -10, V: 0, I: 0, P: 0, E: 0, FP: 0 };
+            currentData.push({ ...last, t: last.t + 10 }); renderTable(); recalculateAll();
         }
-
-        // Lectura de CSV/JSON (t, v, i)
         function handleFileUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
-            const factor = { ms: 1, s: 1000, us: 0.001 }[document.getElementById('timeUnit').value] || 1;
             const reader = new FileReader();
-            reader.onload = function (e) {
+            reader.onload = e => {
                 try {
-                    const text = e.target.result.replace(/^\uFEFF/, '');
-                    let rows = [];
+                    const text = e.target.result.replace(/^﻿/, '');
+                    let rows;
                     if (file.name.toLowerCase().endsWith('.json')) {
-                        rows = JSON.parse(text).map(d => ({ t: +d.t * factor, v: +d.v, i: +d.i }));
+                        rows = JSON.parse(text).map(d => Object.fromEntries(KEYS.map(k => [k, +d[k]])));
                     } else {
-                        const lines = text.trim().split(/\r?\n/).filter(l => l.trim() !== '');
+                        const lines = text.trim().split(/\r?\n/);
                         const sep = lines[0].includes(';') ? ';' : (lines[0].includes('\t') ? '\t' : ',');
-                        const num = s => parseFloat(String(s).trim().replace(',', '.'));
-                        for (const line of lines) {
-                            const cols = line.split(sep);
-                            if (cols.length < 3 || isNaN(num(cols[0]))) continue; // omite encabezado
-                            rows.push({ t: num(cols[0]) * factor, v: num(cols[1]), i: num(cols[2]) });
-                        }
+                        rows = lines.map(l => { const c = l.split(sep); return Object.fromEntries(KEYS.map((k, j) => [k, parseFloat(String(c[j]).replace(',', '.'))])); });
                     }
-                    rows = cleanData(rows);
-                    if (rows.length < 3) throw new Error('pocos datos');
-                    currentData = rows;
-                    document.getElementById('fileNameDisplay').textContent = `${file.name} (${rows.length} muestras)`;
-                    renderTable();
-                    recalculateAll();
-                } catch (err) {
-                    alert('No se pudo leer el archivo. Verifique que tenga las columnas t, v, i y al menos 3 filas válidas.');
-                }
+                    if (cleanData(rows).length < 3) throw new Error();
+                    setData(rows, file.name);
+                } catch (err) { alert('No se pudo leer el archivo. Se requieren las columnas t, V, I, P, E, FP y al menos 3 filas.'); }
                 event.target.value = '';
             };
             reader.readAsText(file);
@@ -815,7 +684,7 @@
         // Derivada de 3 puntos (derivada del polinomio de Lagrange de grado 2), válida con paso no uniforme.
         // Interior: centrada (orden h²; con paso uniforme es (y[k+1]-y[k-1])/(2h)). Extremos: fórmula
         // unilateral de 3 puntos, también de orden h² (la progresiva/regresiva simple sería solo de orden h).
-        // x en ms → la derivada se devuelve por segundo.
+        // x en segundos.
         function centralDiff(x, y) {
             const n = x.length, der = [];
             const d3 = (a, b, c, t) =>
@@ -824,7 +693,7 @@
                 y[c] * (2 * t - x[a] - x[b]) / ((x[c] - x[a]) * (x[c] - x[b]));
             for (let i = 0; i < n; i++) {
                 const d = i === 0 ? d3(0, 1, 2, x[0]) : i === n - 1 ? d3(n - 3, n - 2, n - 1, x[n - 1]) : d3(i - 1, i, i + 1, x[i]);
-                der.push(d * 1000);
+                der.push(d);
             }
             return der;
         }
@@ -857,253 +726,100 @@
             return c;
         }
 
-        // Cruces ascendentes por cero del spline: se detecta el cambio de signo entre muestras
-        // consecutivas y se refina por bisección. minGap (ms) descarta cruces espurios por ruido.
-        function risingCrossings(x, y, minGap) {
-            const s = cubicSpline(x, y), out = [];
-            for (let k = 0; k < x.length - 1; k++) {
-                if (y[k] < 0 && y[k + 1] >= 0) {
-                    const t = bisect(u => s.eval(u), x[k], x[k + 1]);
-                    if (out.length === 0 || t - out[out.length - 1] >= minGap) out.push(t);
-                }
-            }
-            return out;
-        }
-
-        function analyzeCrossings(x, v, i) {
-            const fnom = parseFloat(document.getElementById('fNom').value) || 60;
-            const minGap = 0.6 * 1000 / fnom;
-            const cv = risingCrossings(x, v, minGap), ci = risingCrossings(x, i, minGap);
-            const out = { tv: cv.length ? cv[0] : null, ti: ci.length ? ci[0] : null, T: null, f: null, dt: null, phi: null, cosphi: null };
-            if (cv.length >= 2) { out.T = (cv[cv.length - 1] - cv[0]) / (cv.length - 1); out.f = 1000 / out.T; }
-            if (out.tv !== null && out.ti !== null && out.T) {
-                let d = out.ti - out.tv;
-                d = ((d + out.T / 2) % out.T + out.T) % out.T - out.T / 2; // lleva el desfase a (−T/2, T/2]
-                out.dt = d;
-                out.phi = 360 * d / out.T;
-                out.cosphi = Math.cos(out.phi * DEG);
-            }
-            return out;
-        }
-
         // ================== CÁLCULO Y PRESENTACIÓN ==================
+        const col = (d, k) => d.map(r => r[k]);
+        const meanOf = (d, k) => { const t = col(d, 't'); return simpson(t, col(d, k)).value / (t[t.length - 1] - t[0]); };
         function getSignal() {
             const key = document.getElementById('signalSel').value;
-            return { key, ...UNITS[key], x: currentData.map(d => d.t), y: currentData.map(d => d[key]) };
+            return { key, ...UNITS[key], x: col(currentData, 't'), y: col(currentData, key) };
         }
-
-        function recalculateAll() {
-            if (currentData.length < 3) return;
-            const x = currentData.map(d => d.t);
-            const v = currentData.map(d => d.v);
-            const i = currentData.map(d => d.i);
-            const p = currentData.map(d => d.p);
-            const sig = getSignal();
-
-            document.querySelectorAll('.sigName').forEach(el => el.textContent = sig.name);
-            document.getElementById('derLabel1').textContent = sig.der;
-            document.getElementById('derLabel2').textContent = sig.der;
-
-            const cross = analyzeCrossings(x, v, i);
-            renderElectrical(x, v, i, p, cross);
-            renderCrossings(cross);
-            calculateInterpolation();
-
-            const derivs = centralDiff(x, sig.y);
-            document.getElementById('maxDerivative').textContent = `${Math.max(...derivs).toFixed(1)} ${sig.unit}/s`;
-            document.getElementById('minDerivative').textContent = `${Math.min(...derivs).toFixed(1)} ${sig.unit}/s`;
-
-            updateCharts(x, v, i, sig, derivs);
-        }
-
-        function renderElectrical(x, v, i, p, cross) {
-            const ts = x.map(t => t / 1000);          // segundos
-            const Tw = ts[ts.length - 1] - ts[0];
-            let tail = false;
-            const trapFn = (a, b) => trapezoid(a, b);
-            const simpFn = (a, b) => { const r = simpson(a, b); tail = tail || r.tail; return r.value; };
-            const calc = integ => {
-                const Iv2 = integ(ts, v.map(a => a * a)), Ii2 = integ(ts, i.map(a => a * a)), Ip = integ(ts, p);
-                const Vrms = Math.sqrt(Math.max(Iv2, 0) / Tw), Irms = Math.sqrt(Math.max(Ii2, 0) / Tw);
-                const P = Ip / Tw, S = Vrms * Irms;
-                return { Vrms, Irms, P, S, pf: S > 0 ? P / S : 0, E: Ip };
-            };
-            const T = calc(trapFn), S = calc(simpFn);
-            const rows = [
-                ['V<sub>RMS</sub> (V)', 'Vrms', 2], ['I<sub>RMS</sub> (A)', 'Irms', 4], ['P activa (W)', 'P', 2],
-                ['S = V·I (VA)', 'S', 2], ['FP = P/S', 'pf', 3], ['E = ∫p dt (J)', 'E', 4]
-            ];
-            document.getElementById('resultsBody').innerHTML = rows.map(([lab, key, dec]) => {
-                const a = T[key], b = S[key];
-                const dif = Math.abs(a - b) / (Math.abs(b) || 1) * 100;
-                return `<tr><td class="px-3 py-1.5 font-sans">${lab}</td><td class="px-3 py-1.5 text-right">${a.toFixed(dec)}</td><td class="px-3 py-1.5 text-right font-bold">${b.toFixed(dec)}</td><td class="px-3 py-1.5 text-right text-slate-400">${dif.toFixed(3)} %</td></tr>`;
+        function renderIntegrals() {
+            const t = col(currentData, 't'), T = t[t.length - 1] - t[0];
+            const rows = [['Energía (J)', 'P', 1, 1], ['Energía (Wh)', 'P', 1 / 3600, 4], ['P promedio (W)', 'P', 1 / T, 2], ['V instantáneo promedio (V)', 'V', 1 / T, 2], ['I promedio (A)', 'I', 1 / T, 4], ['FP promedio', 'FP', 1 / T, 3]];
+            document.getElementById('resultsBody').innerHTML = rows.map(([lab, k, f, d]) => {
+                const a = trapezoid(t, col(currentData, k)) * f, b = simpson(t, col(currentData, k)).value * f;
+                return `<tr><td class="px-3 py-1.5 font-sans">${lab}</td><td class="px-3 py-1.5 text-right">${a.toFixed(d)}</td><td class="px-3 py-1.5 text-right font-bold">${b.toFixed(d)}</td><td class="px-3 py-1.5 text-right">${(Math.abs(a - b) / (Math.abs(b) || 1) * 100).toFixed(3)} %</td></tr>`;
             }).join('');
-
-            document.getElementById('energyInfo').textContent =
-                `Ventana: ${(Tw * 1000).toFixed(2)} ms → E = ${S.E.toFixed(4)} J (${(S.E / 3.6e6).toExponential(3)} kWh). ` +
-                `Si la carga se mantuviera 1 h: E ≈ P·1 h = ${(S.P / 1000).toFixed(4)} kWh.`;
-            document.getElementById('phoneCalc').textContent =
-                `V ${S.Vrms.toFixed(1)} V · I ${S.Irms.toFixed(2)} A · P ${S.P.toFixed(1)} W · S ${S.S.toFixed(1)} VA · FP ${S.pf.toFixed(2)} · E ${(S.E / 3.6e6).toExponential(2)} kWh (en la ventana)`;
-            document.getElementById('simpsonNote').textContent = tail
-                ? 'Número par de muestras (intervalos impares): los últimos 3 intervalos se integraron con Simpson 3/8.' : '';
-
-            const note = document.getElementById('cyclesNote');
-            if (cross.f) {
-                const cycles = Tw * cross.f;
-                if (Math.abs(cycles - Math.round(cycles)) > 0.05) {
-                    note.textContent = `La ventana abarca ${cycles.toFixed(2)} ciclos, no un número entero: V_RMS, I_RMS y P tendrán un sesgo.`;
-                    note.classList.remove('hidden');
-                } else {
-                    note.classList.add('hidden');
-                }
-            } else {
-                note.classList.add('hidden');
-            }
+            const P = meanOf(currentData, 'P');
+            document.getElementById('energyInfo').textContent = `${currentName}: ventana de ${T} s. Si la potencia medida se mantuviera 1 h, consumiría ${(P / 1000).toFixed(4)} kWh.`;
+            document.getElementById('simpsonNote').textContent = simpson(t, col(currentData, 'P')).tail ? 'Intervalos impares: los últimos 3 se integraron con Simpson 3/8.' : '';
         }
-
-        function renderCrossings(c) {
-            const ms = z => z === null ? '–' : `${z.toFixed(3)} ms`;
-            document.getElementById('rootTv').textContent = ms(c.tv);
-            document.getElementById('rootTi').textContent = ms(c.ti);
-            document.getElementById('rootF').textContent = c.f ? `T = ${c.T.toFixed(3)} ms · f = ${c.f.toFixed(2)} Hz` : 'Se necesitan 2 cruces de v';
-            document.getElementById('rootDt').textContent = c.dt !== null ? `${c.dt.toFixed(3)} ms` : '–';
-            document.getElementById('rootPhi').textContent = c.phi !== null
-                ? `φ = ${c.phi.toFixed(1)}° · cos φ = ${c.cosphi.toFixed(3)}` : '–';
+        function renderCompare() {
+            const rows = [['V instantáneo (V)', d => meanOf(d, 'V').toFixed(1)], ['I (A)', d => meanOf(d, 'I').toFixed(3)], ['P (W)', d => meanOf(d, 'P').toFixed(2)], ['V inst. × I (VA)', d => (simpson(col(d, 't'), d.map(r => r.V * r.I)).value / 60).toFixed(2)], ['FP', d => meanOf(d, 'FP').toFixed(3)], ['Energía en 60 s (Wh)', d => (simpson(col(d, 't'), col(d, 'P')).value / 3600).toFixed(3)]];
+            document.getElementById('compareBody').innerHTML = rows.map(([l, f]) => `<tr><td class="px-4 py-1.5 font-sans">${l}</td><td class="px-4 py-1.5">${f(DATA.led)}</td><td class="px-4 py-1.5">${f(DATA.incandescente)}</td></tr>`).join('');
         }
-
+        function crossings(x, y, level) {
+            const s = cubicSpline(x, y), f = u => s.eval(u) - level, out = [];
+            const a = x[0], h = (x[x.length - 1] - a) / 600;
+            for (let k = 0; k < 600; k++) if (f(a + k * h) * f(a + (k + 1) * h) < 0) out.push(bisect(f, a + k * h, a + (k + 1) * h));
+            return out;
+        }
         function calculateInterpolation() {
             if (currentData.length < 3) return;
-            const sig = getSignal();
-            const x = sig.x, y = sig.y;
-            const tEval = parseFloat(document.getElementById('evalT').value) || 0;
-            const k = Math.round(parseFloat(document.getElementById('lagK').value)) || 5;
-            const warn = document.getElementById('interpWarning');
-
-            const valL = lagrangeLocal(x, y, tEval, k);
-            const valS = cubicSpline(x, y).eval(tEval);
-            document.getElementById('valLagrange').textContent = `${valL.toFixed(3)} ${sig.unit}`;
-            document.getElementById('valSpline').textContent = `${valS.toFixed(3)} ${sig.unit}`;
-            document.getElementById('valInterpDiff').textContent = `${Math.abs(valL - valS).toFixed(3)} ${sig.unit}`;
-
-            const loo = looError(x, y, k);
-            document.getElementById('valLoo').textContent = `${loo.l.toFixed(3)} / ${loo.s.toFixed(3)} ${sig.unit}`;
-
-            const msgs = [];
-            if (tEval < x[0] || tEval > x[x.length - 1]) msgs.push(`$t^{*}$ está fuera del rango medido [${x[0]}, ${x[x.length - 1]}] ms: Lagrange extrapola y el spline devuelve el valor del extremo.`);
-            if (k > 8) msgs.push(`Con $k = ${k}$ nodos el polinomio puede oscilar entre ellos (fenómeno de Runge); valores de $k$ entre 3 y 6 suelen ser más estables.`);
-            warn.innerHTML = msgs.join('<br>');
-            warn.classList.toggle('hidden', msgs.length === 0);
-            if (msgs.length && window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([warn]);
+            const sig = getSignal(), x = sig.x, y = sig.y;
+            const te = parseFloat(document.getElementById('evalT').value) || 0;
+            const k = Math.round(parseFloat(document.getElementById('lagK').value)) || 4;
+            const L = lagrangeLocal(x, y, te, k), S = cubicSpline(x, y).eval(te), loo = looError(x, y, k);
+            const f = z => `${z.toFixed(sig.d)} ${sig.unit}`;
+            document.getElementById('valLagrange').textContent = f(L);
+            document.getElementById('valSpline').textContent = f(S);
+            document.getElementById('valInterpDiff').textContent = f(Math.abs(L - S));
+            document.getElementById('valLoo').textContent = `${loo.l.toFixed(sig.d)} / ${loo.s.toFixed(sig.d)} ${sig.unit}`;
+            const w = document.getElementById('interpWarning'), out = te < x[0] || te > x[x.length - 1];
+            w.textContent = out ? `t* está fuera del rango medido (${x[0]} a ${x[x.length - 1]} s).` : '';
+            w.classList.toggle('hidden', !out);
+            updateCharts();
         }
-
-        function chartTheme() {
+        function recalculateAll() {
+            if (currentData.length < 3) return;
+            const sig = getSignal();
+            document.querySelectorAll('.sigName').forEach(e => e.textContent = sig.name);
+            const der = centralDiff(sig.x, sig.y);
+            ['derLabel1', 'derLabel2'].forEach(id => document.getElementById(id).textContent = `d${sig.key}/dt`);
+            document.getElementById('maxDerivative').textContent = `${Math.max(...der).toFixed(4)} ${sig.unit}/s`;
+            document.getElementById('minDerivative').textContent = `${Math.min(...der).toFixed(4)} ${sig.unit}/s`;
+            const m = meanOf(currentData, sig.key), c = crossings(sig.x, sig.y, m);
+            document.getElementById('rootMean').textContent = `${m.toFixed(sig.d)} ${sig.unit}`;
+            document.getElementById('rootList').textContent = c.length ? c.map(z => z.toFixed(2) + ' s').join(' · ') : 'ninguno';
+            renderIntegrals();
+            calculateInterpolation();
+        }
+        function draw(id, datasets, yText) {
+            if (charts[id]) charts[id].destroy();
+            charts[id] = new Chart(document.getElementById(id), {
+                type: 'line', data: { datasets },
+                options: { responsive: true, maintainAspectRatio: false, parsing: false, scales: { x: { type: 'linear', title: { display: true, text: 'Tiempo t (s)' } }, y: { title: { display: true, text: yText } } } }
+            });
+        }
+        const line = (label, data, color, extra = {}) => ({ label, data, borderColor: color, backgroundColor: color, borderWidth: 2, pointRadius: 0, ...extra });
+        function updateCharts() {
             const dark = document.documentElement.classList.contains('dark');
             Chart.defaults.color = dark ? '#cbd5e1' : '#475569';
             Chart.defaults.borderColor = dark ? 'rgba(148,163,184,0.2)' : 'rgba(0,0,0,0.1)';
+            const sig = getSignal(), x = sig.x, y = sig.y, s = cubicSpline(x, y);
+            const k = Math.round(parseFloat(document.getElementById('lagK').value)) || 4;
+            const dense = Array.from({ length: 241 }, (_, j) => x[0] + j * (x[x.length - 1] - x[0]) / 240);
+            const pts = (a, b) => a.map((t, j) => ({ x: t, y: b[j] }));
+            const both = [['led', '#10b981'], ['incandescente', '#f59e0b']];
+            draw('chartWaves', both.map(([n, c]) => line(presetNames[n], pts(col(DATA[n], 't'), col(DATA[n], 'P')), c, { pointRadius: 4 })), 'P (W)');
+            const te = parseFloat(document.getElementById('evalT').value) || 0;
+            const fit = [line('Lecturas', pts(x, y), '#0284c7', { showLine: false, pointRadius: 4 }),
+                line('Spline cúbico', dense.map(t => ({ x: t, y: s.eval(t) })), '#10b981'),
+                line(`Lagrange local (${k} nodos)`, dense.map(t => ({ x: t, y: lagrangeLocal(x, y, t, k) })), '#f59e0b', { borderDash: [4, 4] })];
+            if (te >= x[0] && te <= x[x.length - 1]) fit.push(line('t*', [{ x: te, y: s.eval(te) }], '#ef4444', { pointRadius: 7, pointStyle: 'rectRot' }));
+            draw('chartPowerFitting', fit, `${sig.name} ${sig.unit}`);
+            document.getElementById('titleFit').textContent = `${currentName}: ${sig.name}, spline y Lagrange`;
+            draw('chartDerivative', [line('Diferencias centradas', pts(x, centralDiff(x, y)), '#6366f1', { pointRadius: 3 }),
+                line('Derivada del spline', dense.map(t => ({ x: t, y: s.deriv(t) })), '#f43f5e')], `${sig.unit}/s`);
+            document.getElementById('titleDer').textContent = `${currentName}: d${sig.key}/dt`;
+            draw('chartDiff', [line('Lagrange − spline', dense.map(t => ({ x: t, y: lagrangeLocal(x, y, t, k) - s.eval(t) })), '#8b5cf6')], `Diferencia ${sig.unit}`);
+            draw('chartEnergy', both.map(([n, c]) => {
+                const d = DATA[n];
+                return line(presetNames[n], d.map((r, j) => ({ x: r.t, y: trapezoid(col(d.slice(0, j + 1), 't'), col(d.slice(0, j + 1), 'P')) / 3600 })), c, { pointRadius: 3 });
+            }), 'Energía (Wh)');
         }
 
-        function updateCharts(x, v, i, sig, derivs) {
-            chartTheme();
-            const minX = x[0], maxX = x[x.length - 1], N = 400;
-            const dense = Array.from({ length: N + 1 }, (_, k) => minX + k * (maxX - minX) / N);
-            const kLag = Math.round(parseFloat(document.getElementById('lagK').value)) || 5;
-            const axisX = { type: 'linear', title: { display: true, text: 'Tiempo t (ms)' } };
-            const yTitle = `${sig.name} (${sig.unit})`;
-
-            // 1) Voltaje y corriente instantáneos
-            if (chartWaves) chartWaves.destroy();
-            chartWaves = new Chart(document.getElementById('chartWaves'), {
-                type: 'line',
-                data: {
-                    datasets: [
-                        { label: 'v(t) medido (V)', yAxisID: 'y', data: x.map((t, k) => ({ x: t, y: v[k] })), borderColor: '#0284c7', backgroundColor: '#0284c7', borderWidth: 1.5, pointRadius: 2, tension: 0 },
-                        { label: 'i(t) medido (A)', yAxisID: 'y1', data: x.map((t, k) => ({ x: t, y: i[k] })), borderColor: '#f59e0b', backgroundColor: '#f59e0b', borderWidth: 1.5, pointRadius: 2, tension: 0 }
-                    ]
-                },
-                options: {
-                    responsive: true, maintainAspectRatio: false, parsing: false,
-                    scales: {
-                        x: axisX,
-                        y: { position: 'left', title: { display: true, text: 'v (V)' } },
-                        y1: { position: 'right', title: { display: true, text: 'i (A)' }, grid: { drawOnChartArea: false } }
-                    }
-                }
-            });
-
-            // 2) Señal seleccionada: muestras, spline y Lagrange local
-            const s = cubicSpline(x, sig.y);
-            if (chartPower) chartPower.destroy();
-            chartPower = new Chart(document.getElementById('chartPowerFitting'), {
-                type: 'line',
-                data: {
-                    datasets: [
-                        { label: 'Muestras medidas (ESP32)', data: x.map((t, k) => ({ x: t, y: sig.y[k] })), backgroundColor: '#0284c7', borderColor: '#0284c7', pointRadius: 3, showLine: false },
-                        { label: 'Spline cúbico natural', data: dense.map(t => ({ x: t, y: s.eval(t) })), borderColor: '#10b981', borderWidth: 2, pointRadius: 0, fill: false },
-                        { label: `Lagrange local (${kLag} nodos)`, data: dense.map(t => ({ x: t, y: lagrangeLocal(x, sig.y, t, kLag) })), borderColor: '#f59e0b', borderWidth: 1.5, borderDash: [4, 4], pointRadius: 0, fill: false }
-                    ]
-                },
-                options: {
-                    responsive: true, maintainAspectRatio: false, parsing: false,
-                    scales: { x: axisX, y: { title: { display: true, text: yTitle } } }
-                }
-            });
-            document.getElementById('titleFit').textContent = `${sig.name}: muestras, spline cúbico y Lagrange local`;
-
-            // 3) Derivada por diferencias centradas
-            if (chartDeriv) chartDeriv.destroy();
-            chartDeriv = new Chart(document.getElementById('chartDerivative'), {
-                type: 'line',
-                data: {
-                    datasets: [{
-                        label: `${sig.der} (diferencias centradas)`,
-                        data: x.map((t, k) => ({ x: t, y: derivs[k] })),
-                        borderColor: '#6366f1', backgroundColor: 'rgba(99, 102, 241, 0.1)',
-                        fill: true, tension: 0, pointRadius: 2
-                    }]
-                },
-                options: {
-                    responsive: true, maintainAspectRatio: false, parsing: false,
-                    scales: { x: axisX, y: { title: { display: true, text: `${sig.der} (${sig.unit}/s)` } } }
-                }
-            });
-            document.getElementById('titleDer').textContent = `Tasa de cambio ${sig.der} (diferencias centradas)`;
-
-            // Extras: marcadores en t*, línea de P, derivada analítica del spline
-            const tE = parseFloat(document.getElementById('evalT').value) || 0;
-            const ts = x.map(t => t / 1000), pArr = currentData.map(d => d.p);
-            const Pm = trapezoid(ts, pArr) / (ts[ts.length - 1] - ts[0]);
-            if (tE >= minX && tE <= maxX) chartPower.data.datasets.push(
-                { label: 't* Lagrange', data: [{ x: tE, y: lagrangeLocal(x, sig.y, tE, kLag) }], pointStyle: 'triangle', pointRadius: 8, backgroundColor: '#f59e0b', showLine: false },
-                { label: 't* spline', data: [{ x: tE, y: s.eval(tE) }], pointStyle: 'rectRot', pointRadius: 8, backgroundColor: '#10b981', showLine: false });
-            if (sig.key === 'p') chartPower.data.datasets.push(
-                { label: `P = ${Pm.toFixed(1)} W (promedio)`, data: [{ x: minX, y: Pm }, { x: maxX, y: Pm }], borderColor: '#ef4444', borderDash: [6, 3], borderWidth: 1.5, pointRadius: 0 });
-            chartPower.update();
-            chartDeriv.data.datasets.push({ label: `${sig.der} del spline (analítica)`, data: dense.map(t => ({ x: t, y: s.deriv(t) * 1000 })), borderColor: '#f43f5e', borderWidth: 1.5, pointRadius: 0, fill: false });
-            chartDeriv.update();
-
-            // 4) Lagrange local − spline
-            if (chartDiff) chartDiff.destroy();
-            chartDiff = new Chart(document.getElementById('chartDiff'), {
-                type: 'line',
-                data: { datasets: [{ label: `Lagrange (${kLag} nodos) − spline, ${sig.name} (${sig.unit})`, data: dense.map(t => ({ x: t, y: lagrangeLocal(x, sig.y, t, kLag) - s.eval(t) })), borderColor: '#8b5cf6', borderWidth: 1.5, pointRadius: 0 }] },
-                options: { responsive: true, maintainAspectRatio: false, parsing: false, scales: { x: axisX, y: { title: { display: true, text: `Diferencia (${sig.unit})` } } } }
-            });
-
-            // 5) Energía acumulada (trapecio acumulado) y recta P·t
-            let acc = 0;
-            const Ecum = ts.map((t, k) => { if (k > 0) acc += (t - ts[k - 1]) * (pArr[k] + pArr[k - 1]) / 2; return acc; });
-            if (chartEnergy) chartEnergy.destroy();
-            chartEnergy = new Chart(document.getElementById('chartEnergy'), {
-                type: 'line',
-                data: { datasets: [
-                    { label: 'E(t) acumulada (J)', data: x.map((t, k) => ({ x: t, y: Ecum[k] })), borderColor: '#0284c7', borderWidth: 2, pointRadius: 0 },
-                    { label: 'P · t (J)', data: [{ x: minX, y: 0 }, { x: maxX, y: Pm * (ts[ts.length - 1] - ts[0]) }], borderColor: '#ef4444', borderDash: [6, 3], borderWidth: 1.5, pointRadius: 0 }
-                ] },
-                options: { responsive: true, maintainAspectRatio: false, parsing: false, scales: { x: axisX, y: { title: { display: true, text: 'Energía (J)' } } } }
-            });
-        }
-
-        window.addEventListener('load', () => loadPreset('incandescente'));
+        window.addEventListener('load', () => { renderCompare(); loadPreset('led'); });
     </script>
 </body>
 </html>
